@@ -73,6 +73,10 @@
     'jadwal-belajar', 'todo-tugas'
   ]);
   const idOnlyPages = new Set(['tka-2026', 'jadwal-belajar-ujian']);
+  const comparisonPages = new Set([
+    'rancana-vs-folderly', 'rancana-vs-ypt', 'rancana-vs-mystudylife',
+    'rancana-vs-google-calendar', 'rancana-vs-notion', 'rancana-vs-quizlet'
+  ]);
   const id = window.RancanaAnalyticsConfig?.measurementId;
   const disabled = 'ga-disable-' + id;
   let tag = null, configured = false, lastView = '', focusReturn = null, expiryTimer;
@@ -157,6 +161,8 @@
     const page = parts.length === 0 || parts[0] === 'index' ? 'home' : parts[0];
     if (parts.length > 1) return null;
     if (locale === 'id' && language() === 'id' && idOnlyPages.has(page)) return page;
+    if (locale && locale === language() &&
+        (comparisonPages.has(page) || page === (locale === 'id' ? 'bandingkan' : 'compare'))) return page;
     return pages.has(page) ? page : null;
   };
   const text = {

@@ -41,6 +41,12 @@ try {
     return {file, title: doc.title, description: meta('description'), robots: meta('robots'), keywords: meta('keywords'), canonical: doc.querySelector('link[rel=canonical]')?.href, alternates: [...doc.querySelectorAll('link[hreflang]')].map(a => [a.hreflang, a.href]), ogTitle: meta('og:title'), ogDescription: meta('og:description'), ogImage: meta('og:image'), ogImageWidth: meta('og:image:width'), ogImageHeight: meta('og:image:height'), ogImageAlt: meta('og:image:alt'), twitterCard: meta('twitter:card'), twitterImage: meta('twitter:image'), twitterImageAlt: meta('twitter:image:alt'), schema: [...doc.querySelectorAll('script[type="application/ld+json"]')].map(s => JSON.parse(s.textContent)), links: [...doc.querySelectorAll('a[href]')].map(a => a.getAttribute('href'))};
   }), documents);
   const canonicalSet = new Set(rows.filter(r => r.file.includes('/')).map(r => r.canonical));
+  const comparisonPaths = ['folderly', 'ypt', 'mystudylife', 'google-calendar', 'notion', 'quizlet'];
+  const comparisonUrls = new Set(['id','en'].flatMap(locale => [
+    'https://rancana.id/' + locale + '/' + (locale === 'id' ? 'bandingkan' : 'compare'),
+    ...comparisonPaths.map(slug => 'https://rancana.id/' + locale + '/rancana-vs-' + slug)
+  ]));
+  for (const url of comparisonUrls) canonicalSet.add(url);
   for (const page of linkedLocales) for (const locale of ['id', 'en']) canonicalSet.add(`https://rancana.id/${locale}/${page}`);
   for (const row of rows) {
     assert.ok(row.title && row.description, row.file);
@@ -127,11 +133,12 @@ try {
   assert.deepEqual(imageSize, [1200, 1200]);
   const sitemap = await fs.readFile(path.join(root, 'sitemap.xml'), 'utf8');
   const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
-  assert.equal(urls.length, 26); assert.equal(new Set(urls).size, 26);
+  assert.equal(urls.length, 26 + comparisonUrls.size); assert.equal(new Set(urls).size, urls.length);
+  assert.equal(urls.filter(url => comparisonUrls.has(url)).length, comparisonUrls.size);
   assert.ok(urls.includes('https://rancana.id/id/dukung')); assert.ok(urls.includes('https://rancana.id/en/dukung'));
   assert.ok(urls.includes('https://rancana.id/id/tka-2026')); assert.equal(urls.includes('https://rancana.id/en/tka-2026'), false);
   const lastmods = [...sitemap.matchAll(/<url><loc>[^<]+<\/loc><lastmod>([^<]+)<\/lastmod><\/url>/g)].map(m => m[1]);
-  assert.deepEqual(lastmods, urls.map(() => SITEMAP_LASTMOD), 'every sitemap URL has a lastmod');
+  assert.deepEqual(lastmods, urls.map(url => comparisonUrls.has(url) ? '2026-12-17' : SITEMAP_LASTMOD), 'every sitemap URL has a lastmod');
   const tka = rows.find(r => r.file === 'id/tka-2026.html');
   assert.equal(tka.canonical, 'https://rancana.id/id/tka-2026');
   assert.equal(tka.title, 'Jadwal TKA 2026 dan Cara Atur Belajar Sampai ASAS | Rancana');
@@ -172,5 +179,5 @@ try {
   const hero = (await page.locator('.hero-title').innerText()).replace(/\s+/g, ' ').trim();
   assert.equal(hero, 'Teman belajar setiap harimu');
   assert.equal(googleRequests, 0);
-  console.log('PASS — 44-page metadata/schema/canonical-link audit; localized 1200×1200 homepage OG/Twitter card image loaded; 26 sitemap URLs with lastmod; dukung meta; TKA anchors; ASAS page schema; legacy language/fragment navigation and protected hero; no pre-consent Google tag');
+  console.log('PASS — 44-page metadata/schema/canonical-link audit; localized 1200×1200 homepage OG/Twitter card image loaded; 40 sitemap URLs with lastmod; dukung meta; TKA anchors; ASAS page schema; legacy language/fragment navigation and protected hero; no pre-consent Google tag');
 } finally { await browser.close(); server.close(); }

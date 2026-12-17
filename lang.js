@@ -16,7 +16,7 @@ const setLang = lang => {
   for (const [el, en, id] of strings) write(el, lang === 'id' ? id : en);
   for (const link of pageLinks) {
     const page = link.dataset.localePage;
-    link.href = '/' + lang + '/' + (page === 'index' ? '' : page) +
+    link.href = '/' + lang + '/' + (page === 'index' ? '' : page === 'compare' && lang === 'id' ? 'bandingkan' : page) +
       (link.dataset.localeFragment ? '#' + link.dataset.localeFragment : '');
   }
   for (const el of blocks) {

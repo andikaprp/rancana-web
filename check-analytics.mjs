@@ -181,7 +181,7 @@ try {
   await declined.page.goto(origin + '/en/articles'); await declined.settle();
   check(declined.requests.length, 0);
   // Exercise the actual loader on unrecognized paths even with a persisted grant.
-  for (const pathname of ['/id/unknown', '/id/todo-guide/private', '/en/tka-2026', '/berhenti']) {
+  for (const pathname of ['/id/unknown', '/id/todo-guide/private', '/en/tka-2026', '/id/compare', '/en/bandingkan', '/id/rancana-vs-unknown', '/berhenti']) {
     const before = bf.requests.length;
     await bf.page.route(origin + pathname, route => route.fulfill({contentType: 'text/html', body:
       '<html lang="id"><body><script src="/analytics-config.js"></script><script src="/analytics-consent.js"></script></body></html>'}));
