@@ -76,6 +76,16 @@ try {
           assert.equal(await page.title(),title);
           assert.equal(await page.locator('meta[name=description]').getAttribute('content'),desc);
           assert.equal(await page.locator('.comparison-answer p').innerText(),answer);
+          const firstAction=page.locator('article .comparison-early-cta');
+          assert.equal(await firstAction.count(),1,route);
+          assert.equal(await firstAction.innerText(),source.start_cta[loc]+' →',route);
+          assert.equal(await firstAction.getAttribute('href'),'/go/play',route);
+          assert.equal(await page.locator('article .article-end a[href="/go/play"]').count(),1,route);
+          assert.equal(await page.locator('.nav-slot .play-cta').count(),1,route);
+          assert.equal(await page.locator('.nav-slot .play-cta').isVisible(),false,route);
+          const blocks=await page.locator('article header').evaluate(h => [...h.children].map(x=>x.className));
+          assert.ok(blocks.indexOf('guide-example comparison-answer') < blocks.indexOf('comparison-hero'),route);
+          assert.equal(await page.locator('.comparison-sources a').count(),source.src.length,route);
           for(const paragraph of [scene,other,trial])assert.ok((await page.locator('article p').allInnerTexts()).includes(paragraph),route);
           assert.equal(await page.locator('.comparison-hero img').evaluate(i=>i.naturalWidth),1200);
           const src=await page.locator('.comparison-hero img').getAttribute('src');

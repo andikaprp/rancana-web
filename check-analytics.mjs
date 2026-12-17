@@ -167,11 +167,13 @@ try {
     check(bf.events.at(-1)[2].page_location, 'https://rancana.id' + pathname);
     check(bf.events.at(-1)[2].page_referrer, '');
     check(JSON.stringify(bf.events.at(-1)).includes('private'), false);
-    const link = bf.page.locator('a[href="/go/play"]:visible').last();
+    const isComparison = /^\/(id|en)\/rancana-vs-/.test(pathname);
+    const link = isComparison ? bf.page.locator('.comparison-early-cta[href="/go/play"]') : bf.page.locator('a[href="/go/play"]:visible').last();
     await link.evaluate(a => a.addEventListener('click', e => e.preventDefault()));
     await link.click({timeout: 4000}); await bf.settle();
     check(bf.events.slice(previous).map(e => e[1]), ['page_view', 'google_play_click']);
     check(bf.events.at(-1)[2].page_location, 'https://rancana.id' + pathname);
+    if (isComparison) check(bf.events.at(-1)[2].link_placement, 'body');
   }
   // A real article with no decision, then a rejection, must make no Google requests.
   const declined = await session('id');
