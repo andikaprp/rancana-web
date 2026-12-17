@@ -80,7 +80,11 @@ try {
     if (row.file.startsWith('id/')) assert.ok(row.title.length <= 60 && row.description.length <= 160, row.file);
   }
   const idHome = rows.find(r => r.file === 'id/index.html');
-  assert.equal(idHome.title, 'Rancana: Aplikasi Jadwal Pelajaran, Tugas dan Flashcard');
+  assert.equal(idHome.title, 'Rancana: Aplikasi Jadwal Pelajaran dan Tugas Sekolah');
+  assert.equal(idHome.description, 'Cek kelas berikutnya dan PR hari ini langsung di Beranda Rancana. Atur jadwal pelajaran, catat tenggat tugas, dan latihan pakai flashcard di Android.');
+  const idStudySchedule = rows.find(r => r.file === 'id/jadwal-belajar.html');
+  assert.equal(idStudySchedule.title, 'Contoh Jadwal Belajar di Rumah untuk Siswa SMA | Rancana');
+  assert.equal(idStudySchedule.schema[0]['@graph'][1].headline, idStudySchedule.title);
   assert.doesNotMatch(idHome.description, /gratis/i);
   assert.equal(idHome.schema[0]['@graph'][1].description, idHome.description);
   assert.doesNotMatch(rows.find(r => r.file === 'id/help.html').description, /pengingat/i);
@@ -104,7 +108,7 @@ try {
     assert.equal(new Set(titles).size, titles.length, 'Unique page titles');
     assert.equal(titles.length, pages.length + (locale === 'id/' ? idOnly.length : 0));
     const home = rows.find(r => r.file === locale + 'index.html');
-    assert.match(home.description, /Android/); assert.match(home.description, locale === 'id/' ? /mahasiswa/ : /class/);
+    assert.match(home.description, /Android/); assert.match(home.description, locale === 'id/' ? /kelas berikutnya.*PR hari ini/ : /class/);
     assert.equal(home.ogImage, 'https://rancana.id/assets/rancana-og-mascot-square-20261017.png');
     assert.equal(home.ogImageWidth, '1200'); assert.equal(home.ogImageHeight, '1200');
     assert.ok(home.ogImageAlt && home.ogImageAlt.length > 20);
@@ -151,10 +155,13 @@ try {
   assert.equal(visibleFaq.length, 5);
   assert.deepEqual(asasGraph.find(e => e['@type'] === 'FAQPage').mainEntity.map(q => [q.name, q.acceptedAnswer.text]), visibleFaq);
   assert.ok(asas.links.includes('/id/tka-2026'), 'ASAS page links the TKA page');
-  // Internal links to the TKA page use the agreed anchor text.
+  // Internal links to the TKA page use the agreed anchor text where that guide is relevant.
   const tkaAnchors = await page.evaluate(documents => documents.flatMap(({file, source}) => [...new DOMParser().parseFromString(source, 'text/html').querySelectorAll('a[href="/id/tka-2026"]')].map(a => [file, a.textContent.replace(/\s+/g, ' ').trim()])), documents.filter(d => d.file.startsWith('id/')));
-  for (const file of ['id/index.html', 'id/jadwal-belajar.html', 'id/flashcard-hafalan.html', 'id/todo-tugas.html']) assert.deepEqual(tkaAnchors.filter(([f]) => f === file).map(([, text]) => text), ['jadwal TKA 2026'], file);
+  for (const file of ['id/index.html', 'id/flashcard-hafalan.html', 'id/todo-tugas.html']) assert.deepEqual(tkaAnchors.filter(([f]) => f === file).map(([, text]) => text), ['jadwal TKA 2026'], file);
   assert.equal(tkaAnchors.filter(([f, text]) => f === 'id/articles.html' && text.includes('jadwal TKA 2026')).length, 1);
+  for (const target of ['/id/college-schedule', '/id/todo-guide', '/id/flashcard-guide', '/go/play']) {
+    assert.ok(idStudySchedule.links.includes(target), 'study schedule guide links ' + target);
+  }
   for (const target of ['/id/jadwal-belajar', '/id/todo-tugas', '/id/flashcard-hafalan']) assert.ok(tka.links.includes(target), 'TKA back-link ' + target);
   for (const url of urls) { assert.ok(canonicalSet.has(url)); assert.equal(rows.find(r => r.file.includes('/') && r.canonical === url)?.robots?.includes('noindex') || false, false); }
   await page.goto(origin + '/?lang=en');
