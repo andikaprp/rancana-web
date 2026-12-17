@@ -8,6 +8,8 @@
 .comparison-answer{padding:22px 26px}
 .comparison-answer h2{font-size:22px;margin:0 0 10px}
 .comparison-answer p{margin:0}
+.comparison-answer .comparison-early-cta{display:inline-flex;align-items:center;min-height:44px;margin-top:4px;color:#176247;font-weight:650;text-decoration:underline;text-underline-offset:3px}
+.comparison-answer .comparison-early-cta:hover{text-decoration-thickness:2px}
 .comparison-sources li,.comparison-page .article-related li{overflow-wrap:anywhere}
 .comparison-disclosure{color:#53564e}
 .comparison-card:focus-visible,.comparison-page a:focus-visible{outline:2px solid #217957;outline-offset:4px}
