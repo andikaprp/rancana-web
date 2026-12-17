@@ -66,7 +66,13 @@
   }
   const key = 'rancana_analytics_consent_v1';
   const maxAge = 180 * 86400000;
-  const pages = new Set(['home', 'about', 'help', 'premium', 'privacy', 'terms', 'delete-account', 'college-schedule', 'flashcard-guide']);
+  // Only reviewed route names may appear in GA. Never send arbitrary path segments.
+  const pages = new Set([
+    'home', 'about', 'help', 'premium', 'privacy', 'terms', 'delete-account', 'dukung',
+    'college-schedule', 'flashcard-guide', 'articles', 'todo-guide', 'flashcard-hafalan',
+    'jadwal-belajar', 'todo-tugas'
+  ]);
+  const idOnlyPages = new Set(['tka-2026', 'jadwal-belajar-ujian']);
   const id = window.RancanaAnalyticsConfig?.measurementId;
   const disabled = 'ga-disable-' + id;
   let tag = null, configured = false, lastView = '', focusReturn = null, expiryTimer;
@@ -147,9 +153,11 @@
   const language = () => document.documentElement.lang === 'en' ? 'en' : 'id';
   const pageName = () => {
     const parts = location.pathname.replace(/\.html$/, '').split('/').filter(Boolean);
-    if (['id', 'en'].includes(parts[0])) parts.shift();
+    const locale = ['id', 'en'].includes(parts[0]) ? parts.shift() : null;
     const page = parts.length === 0 || parts[0] === 'index' ? 'home' : parts[0];
-    return parts.length <= 1 && pages.has(page) ? page : null;
+    if (parts.length > 1) return null;
+    if (locale === 'id' && language() === 'id' && idOnlyPages.has(page)) return page;
+    return pages.has(page) ? page : null;
   };
   const text = {
     en: {title: 'Can we use cookies?', body: 'We use cookies to understand how you use the Rancana website and improve it. These cookies are only active if you agree.', accept: 'Allow cookies', reject: 'Reject cookies', close: 'Close', settings: 'Cookie settings', privacy: 'Privacy policy'},

@@ -153,13 +153,41 @@ try {
   check(await bf.page.evaluate(()=>window['ga-disable-G-2KDN1C2G3L']),true);
   await bf.page.evaluate(()=>{dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true}));});await bf.settle();
   check(await bf.page.evaluate(()=>window['ga-disable-G-2KDN1C2G3L']),false);check(bf.requests.length,bfCount);
-  // New resource routes inherit consent and send only canonical, bounded page context.
-  for (const locale of ['id', 'en']) for (const guide of ['college-schedule', 'flashcard-guide']) {
-    const previousViews = bf.events.filter(event => event[1] === 'page_view').length;
-    await bf.page.goto(origin + '/' + locale + '/' + guide + '?email=private@example.test#private-text');
+  // Every public sitemap route must support consented views and Play handoff.
+  // Read the sitemap here, never at runtime. Unknown and private paths must stay blocked.
+  const sitemap = await fs.readFile(path.join(root, 'sitemap.xml'), 'utf8');
+  const publicPaths = [...sitemap.matchAll(/<loc>https:\/\/rancana\.id(\/[^<]*)<\/loc>/g)].map(match => match[1]);
+  check(publicPaths.includes('/id/jadwal-belajar-ujian'), true);
+  for (const pathname of publicPaths) {
+    const previous = bf.events.length;
+    const response = await bf.page.goto(origin + pathname + '?email=private@example.test#private-text');
+    assert.equal(response.status(), 200, pathname);
     await bf.settle();
-    check(bf.events.filter(event => event[1] === 'page_view').length, previousViews + 1);
-    check(bf.events.at(-1)[2].page_location, 'https://rancana.id/' + locale + '/' + guide);
+    assert.deepEqual(bf.events.slice(previous).map(event => event[1]), ['page_view'], pathname);
+    check(bf.events.at(-1)[2].page_location, 'https://rancana.id' + pathname);
+    check(bf.events.at(-1)[2].page_referrer, '');
+    check(JSON.stringify(bf.events.at(-1)).includes('private'), false);
+    const link = bf.page.locator('a[href="/go/play"]:visible').last();
+    await link.evaluate(a => a.addEventListener('click', e => e.preventDefault()));
+    await link.click({timeout: 4000}); await bf.settle();
+    check(bf.events.slice(previous).map(e => e[1]), ['page_view', 'google_play_click']);
+    check(bf.events.at(-1)[2].page_location, 'https://rancana.id' + pathname);
+  }
+  // A real article with no decision, then a rejection, must make no Google requests.
+  const declined = await session('id');
+  await declined.page.goto(origin + '/id/jadwal-belajar'); await declined.settle();
+  check(declined.requests.length, 0);
+  await declined.page.locator('[data-consent-reject]').click();
+  await declined.page.goto(origin + '/en/articles'); await declined.settle();
+  check(declined.requests.length, 0);
+  // Exercise the actual loader on unrecognized paths even with a persisted grant.
+  for (const pathname of ['/id/unknown', '/id/todo-guide/private', '/en/tka-2026', '/berhenti']) {
+    const before = bf.requests.length;
+    await bf.page.route(origin + pathname, route => route.fulfill({contentType: 'text/html', body:
+      '<html lang="id"><body><script src="/analytics-config.js"></script><script src="/analytics-consent.js"></script></body></html>'}));
+    await bf.page.goto(origin + pathname); await bf.settle();
+    check(await bf.page.evaluate(() => window.__rancanaAnalyticsInitialized), true);
+    check(bf.requests.length, before);
   }
   // Format-validated campaigns (no name allowlist) and the Play handoff: never deliver live analytics.
   const tags = 'utm_source=instagram&utm_medium=organic_social&utm_campaign=rancana_study_2026q4&utm_content=profile_bio';
