@@ -13,10 +13,13 @@ for (const cls of ['hero-title', 'hero-sub-1', 'hero-sub-2', 'section-title', 's
   assert.match(tag[0], /data-id="[^"]+"/, `${cls} has no data-id copy`);
 }
 assert.match(index, /<title data-id="[^"]+"/, 'page title has no data-id copy');
-assert.equal((index.match(/data-id="/g) ?? []).length, 82, 'copy count changed — translate the new string, then bump this number');
+assert.equal((index.match(/data-id="/g) ?? []).length, 83, 'copy count changed — translate the new string, then bump this number');
 assert.match(index, /href="\/id\/privacy"/);
 assert.match(index, /href="\/id\/terms"/);
 assert.match(index, /href="\/id\/delete-account"/);
+const compareFooter = '<a href="/id/bandingkan" data-locale-page="compare" data-id="Bandingkan aplikasi" data-en="Compare apps">Compare apps</a>';
+assert.equal(index.split(compareFooter).length - 1, 1, 'one explicitly translated comparison hub footer entry');
+assert.match(lang, /page === 'compare' && lang === 'id' \? 'bandingkan' : page/);
 
 // Approved website CTA: black pill + official Play prism (not the full badge / lockup).
 const playHrefs = index.match(/href="\/go\/play"/g) ?? [];

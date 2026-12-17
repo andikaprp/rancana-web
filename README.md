@@ -12,6 +12,10 @@ The public policy wording describes verified app behavior. Feedback is submitted
 
 Deploy only through the existing Cloudflare account and Worker. Keep deployed version and commit receipts so a release can be rolled back without changing routes or bindings.
 
+## Comparison editorial
+
+The Indonesian hub is /id/bandingkan, the English hub is /en/compare. Both link to the six comparisons in their own language. Update reviewed text in editorial/comparisons.json; exact covers live in assets/comparisons/. Run python3 scripts/build-comparisons.py to rebuild comparison pages, sitemap and localized footer links without reserializing unrelated localized content (the normal locale build invokes it as well). For review, run python3 staging/build.py; staging has noindex and no analytics. Do not publish review artifacts.
+
 ## Website analytics (prepared for review)
 
 The existing website stream is `G-2KDN1C2G3L` (property 534594107, WEB stream 15938604446), separate from Android stream 15350893243. The ID is public, not a credential. No account settings were changed.

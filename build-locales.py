@@ -1,7 +1,7 @@
 """Build crawlable locale pages; run with Python + lxml after editing source HTML."""
 from pathlib import Path
 from lxml import html, etree
-import json, re
+import json, re, runpy
 ROOT=Path(__file__).resolve().parent
 ORIGIN='https://rancana.id'
 PLAY='https://play.google.com/store/apps/details?id=com.planora.labs'
@@ -138,3 +138,6 @@ directive='Sitemap: '+ORIGIN+'/sitemap.xml'
 if not any(line.strip().lower()==directive.lower() for line in text.splitlines()):
  robots.write_text(text+('' if not text or text.endswith('\n') else '\n')+directive+'\n')
 print(f'Built {len(PAGES)*2-len(ID_ONLY_PAGES)} static locale pages; sitemap has {len(urls)} indexable URLs')
+
+# Render the comparison editorial and attach the shared footer links.
+runpy.run_path(str(ROOT/'scripts/build-comparisons.py'), run_name='__main__')

@@ -46,3 +46,6 @@ design-system/
 
 # RAN-62 screenshot sources (real app screens rendered from the app source); only the WebP exports are public.
 assets/screenshots/source/
+
+# Editorial build inputs are not website routes.
+editorial/
